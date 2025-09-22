@@ -1,0 +1,51 @@
+<div class="container mt-4">
+  <h3>Historique des visites</h3>
+
+  <div class="mb-3">
+    <button class="btn btn-primary" (click)="openCreateModal()">Ajouter Visite</button>
+  </div>
+
+  <table class="table table-bordered" *ngIf="visites.length > 0; else noVisites">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Bien</th>
+        <th>Visiteur</th>
+        <th>Date programmée</th>
+        <th>Date réelle</th>
+        <th>Statut</th>
+        <th>Commentaire</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let visite of visites">
+        <td>{{ visite.id }}</td>
+        <td>{{ visite.bien?.titre || visite.bienId }}</td>
+        <td>{{ visite.visiteur ? (visite.visiteur.prenom + ' ' + visite.visiteur.nom) : visite.visiteurId }}</td>
+        <td>{{ visite.dateProgrammee | date:'short' }}</td>
+        <td>{{ visite.dateReelle ? (visite.dateReelle | date:'short') : '—' }}</td>
+        <td>{{ visite.statut }}</td>
+        <td>{{ visite.commentaire || '—' }}</td>
+        <td>
+          <button class="btn btn-sm btn-warning me-1" (click)="openEditModal(visite)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="openDeleteModal(visite)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination centrée avec boutons proches -->
+<div class="pagination-wrapper d-flex justify-content-center align-items-center mt-2">
+  <button class="btn btn-secondary btn-sm me-2" (click)="prevPage()" [disabled]="page === 1">Précédent</button>
+  <span class="page-info">Page {{ page }} / {{ totalPages }} ({{ total }} visites)</span>
+  <button class="btn btn-secondary btn-sm ms-2" (click)="nextPage()" [disabled]="page === totalPages">Suivant</button>
+</div>
+
+
+
+
+  <ng-template #noVisites>
+    <div class="alert alert-info">Aucune visite disponible.</div>
+  </ng-template>
+</div>

@@ -1,0 +1,112 @@
+<div class="container mt-3">
+  <h3 class="page-title">Liste des Propriétaires</h3>
+  <button class="btn btn-primary mb-3" (click)="openCreateModal()">Ajouter Propriétaire</button>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Email</th>
+        <th>CIN</th>
+        <th>Téléphone</th>
+        <th>Profession</th>
+        <th>Banque</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let p of proprietaires">
+        <td>{{ p.id }}</td>
+        <td>{{ p.nom }}</td>
+        <td>{{ p.prenom }}</td>
+        <td>{{ p.email }}</td>
+        <td>{{ p.cin }}</td>
+        <td>{{ p.telephone }}</td>
+        <td>{{ p.profession }}</td>
+        <td>{{ p.nomBanque || 'Non spécifié' }}</td>
+        <td>
+          <button class="btn btn-warning btn-sm me-2" (click)="openEditModal(p)">Modifier</button>
+          <button class="btn btn-danger btn-sm" (click)="openDeleteModal(p)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal d'ajout/modification Propriétaire -->
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form (submit)="saveProprietaire($event)">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editing ? 'Modifier Propriétaire' : 'Ajouter Propriétaire' }}</h5>
+          <button type="button" class="btn-close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Form fields for Proprietaire -->
+          <div class="mb-3">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" class="form-control" [(ngModel)]="proprietaireForm.nom" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" class="form-control" [(ngModel)]="proprietaireForm.prenom" name="prenom" required>
+          </div>
+          <div class="mb-3">
+            <label for="email">Email</label>
+            <input type="email" id="email" class="form-control" [(ngModel)]="proprietaireForm.email" name="email" required>
+          </div>
+          <div class="mb-3">
+            <label for="cin">CIN</label>
+            <input type="text" id="cin" class="form-control" [(ngModel)]="proprietaireForm.cin" name="cin" required>
+          </div>
+          <div class="mb-3">
+            <label for="telephone">Téléphone</label>
+            <input type="text" id="telephone" class="form-control" [(ngModel)]="proprietaireForm.telephone" name="telephone" required>
+          </div>
+          <div class="mb-3">
+            <label for="profession">Profession</label>
+            <input type="text" id="profession" class="form-control" [(ngModel)]="proprietaireForm.profession" name="profession" required>
+          </div>
+          <div class="mb-3">
+            <label for="nomBanque">Nom de la Banque</label>
+            <input type="text" id="nomBanque" class="form-control" [(ngModel)]="proprietaireForm.nomBanque" name="nomBanque">
+          </div>
+          <div class="mb-3">
+            <label for="rib">RIB</label>
+            <input type="text" id="rib" class="form-control" [(ngModel)]="proprietaireForm.rib" name="rib">
+          </div>
+          <div class="mb-3">
+            <label for="iban">IBAN</label>
+            <input type="text" id="iban" class="form-control" [(ngModel)]="proprietaireForm.iban" name="iban">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">{{ editing ? 'Sauvegarder' : 'Ajouter' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de suppression -->
+<div *ngIf="showDeleteModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button type="button" class="btn-close" (click)="closeDeleteModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Êtes-vous sûr de vouloir supprimer ce propriétaire ?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+<h3>Planning des visites pour le bien ID: {{ bienId }}</h3>
+
+<full-calendar [options]="calendarOptions"></full-calendar>
+
+<!-- Modal -->
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-dialog modal-dialog-centered styled-modal">
+    <div class="modal-content">
+      <div class="modal-header modal-header-neutral">
+        <h5 class="modal-title">Détails de la visite</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedVisite">
+        <p><strong>Visiteur :</strong> {{ selectedVisite.visiteur?.prenom }} {{ selectedVisite.visiteur?.nom }}</p>
+        <p><strong>Date programmée :</strong> {{ selectedVisite.dateProgrammee | date:'short' }}</p>
+        <p><strong>Statut :</strong> {{ selectedVisite.statut }}</p>
+        <p><strong>Commentaire :</strong> {{ selectedVisite.commentaire || '—' }}</p>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button class="btn btn-sm btn-success me-2"
+                  (click)="updateStatut('effectuee')">Marquer Effectuée</button>
+          <button class="btn btn-sm btn-danger me-2"
+                  (click)="updateStatut('annulee')">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<div class="container mt-3">
+  <h3 class="page-title">Liste des Villes</h3>
+
+  
+
+    <button class="btn btn-primary mb-3" (click)="openCreateModal()">Ajouter Ville</button>
+
+  
+  
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th class="text-center">Nom</th>
+        <th class=" text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let ville of villes">
+        <td class="text-center">{{ ville.nom }}</td>
+        <td class="actions-col">
+          <button class="btn btn-warning btn-sm" (click)="openEditModal(ville)">Modifier</button>
+          <button class="btn btn-danger btn-sm" (click)="openDeleteModal(ville)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Ajout / Modification -->
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-dialog modal-dialog-centered styled-modal">
+    <div class="modal-content">
+      <div class="modal-header modal-header-neutral">
+        <h5 class="modal-title">{{ editing ? 'Modifier Ville' : 'Ajouter Ville' }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveVille($event)">
+          <div class="mb-3">
+            <label for="villeNom" class="form-label">Nom</label>
+            <input type="text" id="villeNom" class="form-control" [(ngModel)]="villeForm.nom" name="nom" required>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" (click)="closeModal()">Annuler</button>
+            <button type="submit" class="btn btn-success">{{ editing ? 'Modifier' : 'Ajouter' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pagination-wrapper d-flex justify-content-center align-items-center mt-2">
+  <button class="btn btn-secondary btn-sm me-2" (click)="prevPage()" [disabled]="page === 1">Précédent</button>
+  <span class="page-info">Page {{ page }} / {{ totalPages }} ({{ total }} visites)</span>
+  <button class="btn btn-secondary btn-sm ms-2" (click)="nextPage()" [disabled]="page === totalPages">Suivant</button>
+</div>
+
+
+
+<!-- Modal Suppression -->
+<div class="modal-backdrop" *ngIf="showDeleteModal">
+  <div class="modal-dialog modal-dialog-centered styled-modal">
+    <div class="modal-content">
+      <div class="modal-header modal-header-neutral">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button type="button" class="btn-close" (click)="closeDeleteModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Voulez-vous vraiment supprimer la ville <strong>{{ villeToDelete?.nom }}</strong> ?</p>
+        <div class="d-flex justify-content-end">
+          <button class="btn btn-secondary me-2" (click)="closeDeleteModal()">Annuler</button>
+          <button class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

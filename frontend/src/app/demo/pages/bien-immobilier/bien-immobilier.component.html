@@ -1,0 +1,122 @@
+<div class="container mt-3">
+  <h3 class="page-title">Liste des Biens Immobiliers</h3>
+  <button class="btn btn-primary mb-3" (click)="openCreateModal()">Ajouter Bien</button>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titre</th>
+        <th>Adresse</th>
+        <th>Statut</th>
+        <th>Montant</th>
+        <th>Type</th>
+        <th>Propriétaire</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let bien of biens">
+        <td>{{ bien.id }}</td>
+        <td>{{ bien.titre }}</td>
+        <td>{{ bien.adresse }}</td>
+        <td>{{ bien.statut }}</td>
+        <td>{{ bien.montant }}</td>
+        <td>{{ bien.type?.libelle || '-' }}</td>
+        <td>{{ bien.proprietaire?.nom || '-' }}</td> <!-- pas de '.utilisateur.nom' -->
+        <td class="actions-col">
+          <button class="btn btn-warning btn-sm me-2" (click)="openEditModal(bien)">Modifier</button>
+          <button class="btn btn-danger btn-sm me-2" (click)="deleteBien(bien.id)">Supprimer</button>
+          <!-- Nouveau bouton Planifier Visite -->
+          <button class="btn btn-info btn-sm" (click)="planifierVisite(bien)">Planifier une visite</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+   <div class="pagination-wrapper d-flex justify-content-center align-items-center mt-2">
+  <button class="btn btn-secondary btn-sm me-2" (click)="prevPage()" [disabled]="page === 1">Précédent</button>
+  <span class="page-info">Page {{ page }} / {{ totalPages }} ({{ total }} visites)</span>
+  <button class="btn btn-secondary btn-sm ms-2" (click)="nextPage()" [disabled]="page === totalPages">Suivant</button>
+</div>
+
+  <!-- Modal Ajout / Modification Bien (inchangé) -->
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="modal-dialog modal-dialog-centered styled-modal modal-lg">
+      <div class="modal-content">
+        <div class="modal-header modal-header-neutral">
+          <h5 class="modal-title">{{ editing ? 'Modifier Bien' : 'Ajouter Bien' }}</h5>
+          <button type="button" class="btn-close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <form (ngSubmit)="saveBien($event)">
+            <div class="modal-body">
+              <form (ngSubmit)="saveBien($event)">
+                <div class="mb-3">
+                  <label for="titre" class="form-label">Titre</label>
+                  <input type="text" id="titre" class="form-control" [(ngModel)]="bienForm.titre" name="titre" required>
+                </div>
+
+                <div class="mb-3">
+                  <label for="description" class="form-label">Description</label>
+                  <textarea id="description" class="form-control" [(ngModel)]="bienForm.description" name="description"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label for="adresse" class="form-label">Adresse</label>
+                  <input type="text" id="adresse" class="form-control" [(ngModel)]="bienForm.adresse" name="adresse" required>
+                </div>
+
+                <div class="mb-3">
+                  <label for="statut" class="form-label">Statut</label>
+                  <select id="statut" class="form-control" [(ngModel)]="bienForm.statut" name="statut">
+                    <option value="disponible">Disponible</option>
+                    <option value="vendu">Vendu</option>
+                    <option value="loué">Loué</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label for="montant" class="form-label">Montant</label>
+                  <input type="text" id="montant" class="form-control" [(ngModel)]="bienForm.montant" name="montant" required>
+                </div>
+
+                <div class="mb-3">
+                  <select id="type" class="form-control" [(ngModel)]="bienForm.type" name="type" required>
+                    <option [ngValue]="null" disabled selected>-- Sélectionnez un type --</option>
+                    <option *ngFor="let t of types" [ngValue]="t">{{ t.libelle }}</option>
+                  </select>
+                </div>
+
+                 <div class="mb-3">
+                  <select id="proprietaire" class="form-control" [(ngModel)]="bienForm.proprietaire" name="proprietaire" required>
+                    <option [ngValue]="null" disabled selected>-- Sélectionnez un propriétaire --</option>
+                    <option *ngFor="let p of proprietaires" [ngValue]="p">{{ p.nom }}</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <select id="departement" class="form-control" [(ngModel)]="bienForm.departement" name="departement" required>
+                    <option [ngValue]="null" disabled selected>-- Sélectionnez un département --</option>
+                    <option *ngFor="let d of departements" [ngValue]="d">{{ d.nom }}</option>
+                  </select>
+                </div>
+
+                <!-- Fichiers -->
+                <div class="mb-3">
+                  <label for="files" class="form-label">Pièces jointes</label>
+                  <input type="file" id="files" class="form-control" (change)="onFilesSelected($event)" multiple>
+                </div>
+
+                <button type="submit" class="btn btn-primary">{{ editing ? 'Modifier' : 'Ajouter' }}</button>
+              </form>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pièces jointes -->
+  <app-piece-jointe *ngIf="selectedBienIdForPieces" [bienId]="selectedBienIdForPieces"></app-piece-jointe>
+</div>

@@ -1,0 +1,148 @@
+<div class="container mt-4">
+  <h3>Liste des opérations {{ operationType | titlecase }}</h3>
+
+  <div class="mb-3">
+    <button class="btn btn-primary" (click)="openCreateModal()">Ajouter {{ operationType }}</button>
+  </div>
+
+  <table class="table table-bordered" *ngIf="operations.length > 0; else noOps">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Date</th>
+        <th>Montant</th>
+        <th>Statut</th>
+        <th>Bien</th>
+        <th *ngIf="operationType === 'vente'">Acheteur</th>
+        <th *ngIf="operationType === 'vente'">Vendeur</th>
+        <th *ngIf="operationType === 'location'">Locataire</th>
+        <th *ngIf="operationType === 'location'">Bailleur</th>
+        <th>Commentaire</th>
+
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let op of operations">
+        <td>{{ op.type }}</td>
+        <td>{{ op.dateOperation | date:'shortDate' }}</td>
+        <td>{{ op.montant }}</td>
+        <td>{{ op.statut }}</td>
+        <td>{{ op.bien?.titre || op.bien?.nom }}</td>
+        <td *ngIf="operationType === 'vente'">{{ getClientName(op, 'client') }}</td>
+        <td *ngIf="operationType === 'vente'">{{ getClientName(op, 'proprietaire') }}</td>
+        <td *ngIf="operationType === 'location'">{{ getClientName(op, 'client') }}</td>
+        <td *ngIf="operationType === 'location'">{{ getClientName(op, 'proprietaire') }}</td>
+
+        <td>{{ op.commentaire }}</td>
+
+        <td class="actions-col">
+          <button class="btn btn-sm btn-warning me-1" (click)="openEditModal(op)">Modifier</button>
+          <button class="btn btn-sm btn-danger" (click)="openDeleteModal(op)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination-wrapper d-flex justify-content-center align-items-center mt-2">
+  <button class="btn btn-secondary btn-sm me-2" (click)="prevPage()" [disabled]="page === 1">Précédent</button>
+  <span class="page-info">Page {{ page }} / {{ totalPages }} ({{ total }} visites)</span>
+  <button class="btn btn-secondary btn-sm ms-2" (click)="nextPage()" [disabled]="page === totalPages">Suivant</button>
+</div>
+
+
+<ng-template #noOps>
+  <div *ngIf="!loading" class="alert alert-info">
+    Aucune opération {{ operationType }} disponible.
+  </div>
+</ng-template>
+
+<!-- Modal Ajout / Modification -->
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-dialog modal-dialog-centered styled-modal">
+    <div class="modal-content">
+      <div class="modal-header modal-header-neutral">
+        <h5 class="modal-title">{{ editing ? 'Modifier' : 'Ajouter' }} {{ operationType | titlecase }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveOperation($event)">
+          <div class="mb-3">
+            <label class="form-label">Type</label>
+            <input type="text" class="form-control" [value]="operationType" disabled>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" [(ngModel)]="operationForm.dateOperation" name="dateOperation" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Montant</label>
+            <input type="number" class="form-control" [(ngModel)]="operationForm.montant" name="montant" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Statut</label>
+            <input type="text" class="form-control" [(ngModel)]="operationForm.statut" name="statut" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Bien</label>
+           <select [(ngModel)]="operationForm.bien" class="form-control" name="bien" required>
+            <option *ngFor="let bien of biens" [ngValue]="bien">{{ bien.titre || bien.nom }}</option>
+          </select>
+          </div>
+
+          <div *ngIf="operationType === 'vente'">
+            <div class="mb-3">
+              <label class="form-label">Acheteur</label>
+              <select class="form-control" [(ngModel)]="operationForm.client" name="client">
+                <option *ngFor="let c of clients" [ngValue]="c">{{ c.nom }} {{ c.prenom }}</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Vendeur</label>
+              <select class="form-control" [(ngModel)]="operationForm.proprietaire" name="proprietaire">
+                <option *ngFor="let p of proprietaires" [ngValue]="p">{{ p.nom }} {{ p.prenom }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div *ngIf="operationType === 'location'">
+            <div class="mb-3">
+              <label class="form-label">Locataire</label>
+              <select class="form-control" [(ngModel)]="operationForm.client" name="client">
+                <option *ngFor="let c of clients" [ngValue]="c">{{ c.nom }} {{ c.prenom }}</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Bailleur</label>
+              <select class="form-control" [(ngModel)]="operationForm.proprietaire" name="proprietaire">
+                <option *ngFor="let p of proprietaires" [ngValue]="p">{{ p.nom }} {{ p.prenom }}</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Date de début</label>
+              <input type="date" class="form-control" [(ngModel)]="operationForm.dateDebut" name="dateDebut" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Date de fin</label>
+              <input type="date" class="form-control" [(ngModel)]="operationForm.dateFin" name="dateFin" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Commentaire</label>
+            <input type="text" class="form-control" [(ngModel)]="operationForm.commentaire" name="commentaire" required>
+          </div>
+
+          <div class="d-flex justify-content-end mt-3">
+            <button type="button" class="btn btn-secondary me-2" (click)="closeModal()">Annuler</button>
+            <button type="submit" class="btn btn-success">{{ editing ? 'Modifier' : 'Ajouter' }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

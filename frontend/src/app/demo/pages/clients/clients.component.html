@@ -1,0 +1,106 @@
+<div class="container mt-3">
+  <h3 class="page-title">Liste des Clients</h3>
+  <button class="btn btn-primary mb-3" (click)="openCreateModal()">Ajouter Client</button>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Email</th>
+        <th>CIN</th>
+        <th>Téléphone</th>
+        <th>Profession</th>
+        <th>Passeport</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of clients">
+        <td>{{ c.id }}</td>
+        <td>{{ c.nom }}</td>
+        <td>{{ c.prenom }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.cin }}</td>
+        <td>{{ c.telephone }}</td>
+        <td>{{ c.profession }}</td>
+        <td>{{ c.passeport }}</td>
+        <td>
+          <button class="btn btn-success btn-sm" (click)="devenirProprietaire(c)">Devenir Propriétaire</button>
+          <button class="btn btn-warning btn-sm me-2" (click)="openEditModal(c)">Modifier</button>
+          <button class="btn btn-danger btn-sm" (click)="openDeleteModal(c)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+
+
+<!-- Modal d'ajout/modification client -->
+<div class="modal fade show d-block" *ngIf="showModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form (submit)="saveClient($event)">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ editing ? 'Modifier Client' : 'Ajouter Client' }}</h5>
+          <button type="button" class="btn-close" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label>Nom</label>
+            <input class="form-control" [(ngModel)]="clientForm.nom" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label>Prénom</label>
+            <input class="form-control" [(ngModel)]="clientForm.prenom" name="prenom" required>
+          </div>
+          <div class="mb-3">
+            <label>Email</label>
+            <input class="form-control" [(ngModel)]="clientForm.email" name="email">
+          </div>
+          <div class="mb-3">
+            <label>CIN</label>
+            <input class="form-control" [(ngModel)]="clientForm.cin" name="cin">
+          </div>
+          <div class="mb-3">
+            <label>Téléphone</label>
+            <input class="form-control" [(ngModel)]="clientForm.telephone" name="telephone">
+          </div>
+          <div class="mb-3">
+            <label>Profession</label>
+            <input class="form-control" [(ngModel)]="clientForm.profession" name="profession">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">{{ editing ? 'Modifier' : 'Ajouter' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Modal de suppression -->
+<div class="modal fade show d-block" *ngIf="showDeleteModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button type="button" class="btn-close" (click)="closeDeleteModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p>Êtes-vous sûr de vouloir supprimer ce client ?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
